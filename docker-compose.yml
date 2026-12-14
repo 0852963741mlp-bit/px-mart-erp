@@ -1,0 +1,20 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: px-mart-erp-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: pxmart_root_password
+      MYSQL_DATABASE: px_mart_erp
+      MYSQL_USER: pxmart
+      MYSQL_PASSWORD: pxmart_password
+    ports:
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - ./db/schema.mysql.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.mysql.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - px_mart_mysql_data:/var/lib/mysql
+
+volumes:
+  px_mart_mysql_data:

@@ -1,0 +1,31 @@
+{
+  "name": "px-mart-erp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "全聯福利中心 (PX Mart) ERP 四大模組全端系統（行銷、生產、人資、財務）— 對齊 px-mart-erp-copilot 29 表 / 250 欄位",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:mysql:init": "node scripts/init-mysql.mjs",
+    "db:seed:enrich": "python3 scripts/enrich_seed.py",
+    "schema:gen": "python3 .agents/skills/px-mart-erp-copilot/scripts/generate_sql_ddl.py --dialect postgres --out db/schema.sql && python3 .agents/skills/px-mart-erp-copilot/scripts/generate_sql_ddl.py --dialect mysql --out db/schema.mysql.sql && python3 .agents/skills/px-mart-erp-copilot/scripts/generate_ts_types.py --module all --out src/types/erp.ts",
+    "schema:validate": "python3 .agents/skills/px-mart-erp-copilot/scripts/validate_schema.py db/seed.json --strict-missing && python3 .agents/skills/px-mart-erp-copilot/scripts/validate_schema.py db/schema.sql && python3 .agents/skills/px-mart-erp-copilot/scripts/validate_schema.py db/schema.mysql.sql && python3 .agents/skills/px-mart-erp-copilot/scripts/validate_schema.py src/types/erp.ts"
+  },
+  "dependencies": {
+    "mysql2": "^3.26.6",
+    "next": "^14.2.18",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.10",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.6.3"
+  }
+}

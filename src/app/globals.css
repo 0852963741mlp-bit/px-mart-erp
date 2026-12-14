@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #f0f0f0;
+  --ink: #1e1e1e;
+  --px-navy: #142280;
+  --px-navy-dark: #0c1659;
+  --px-blue: #4258a6;
+  --px-red: #e50012;
+  --px-sky: #c3ecf6;
+  --px-ice: #e1ecff;
+  --px-yellow: #ffe7a5;
+  --px-gold: #f9ab00;
+  --px-mint: #ccf6c5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+}
+
+@media (max-width: 900px) {
+  body {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #4285f4;
+  outline-offset: 3px;
+}
+
+/* Neo-brutalist DevFest-inspired tactile buttons and cards */
+.px-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 40px;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--paper);
+  color: var(--ink);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.px-btn:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.px-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.px-btn-dark {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.px-btn-dark:hover:not(:disabled) {
+  box-shadow: 4px 4px 0 var(--px-navy);
+}
+
+.px-btn-navy {
+  background: var(--px-navy);
+  color: #ffffff;
+}
+
+.px-btn-navy:hover:not(:disabled) {
+  box-shadow: 4px 4px 0 var(--px-gold);
+}
+
+.px-btn-sky {
+  background: var(--px-sky);
+  color: var(--ink);
+}
+
+.px-card {
+  background: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 var(--ink);
+}
+
+.px-card-flat {
+  background: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+}
+
+.px-section-label {
+  font-family: "Courier New", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.px-input {
+  width: 100%;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 9px 12px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.px-ticker {
+  background: var(--px-sky);
+  border-block: 1.5px solid var(--ink);
+  overflow: hidden;
+  padding: 15px 0;
+}
+
+.px-ticker-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  animation: px-marquee 34s linear infinite;
+}
+
+.px-ticker:hover .px-ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes px-marquee {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.px-dot-bg {
+  background-color: #e6eaf6;
+  background-image: radial-gradient(#14228030 0.85px, transparent 0.85px);
+  background-size: 14px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-ticker-track {
+    animation: none;
+  }
+}
