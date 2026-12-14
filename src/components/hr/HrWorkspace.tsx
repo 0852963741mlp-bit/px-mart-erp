@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useErpData } from "@/hooks/useErpData";
-import { formatNtd, getStoreLabel, roundMoney, todayDate } from "@/lib/formatters";
+import { formatNtd, getStoreLabel, labelZh, roundMoney, todayDate } from "@/lib/formatters";
 import { NoticeBanner } from "@/components/layout/NoticeBanner";
 
 export function HrWorkspace() {
@@ -15,23 +15,19 @@ export function HrWorkspace() {
   const supports = snapshot?.tables.support_records ?? [];
   const salaries = snapshot?.tables.salary_records ?? [];
 
-  // Schedule form
   const [schEmpId, setSchEmpId] = useState("EMP-003");
   const [shiftType, setShiftType] = useState<"MORNING" | "EVENING">("EVENING");
   const [schDate, setSchDate] = useState(todayDate());
 
-  // Cross-store support form
   const [supEmpId, setSupEmpId] = useState("EMP-002");
   const [supHours, setSupHours] = useState(4);
 
-  // Salary calculation form
   const [salEmpId, setSalEmpId] = useState("EMP-003");
   const [salHours, setSalHours] = useState(104);
   const [salOvertimePay, setSalOvertimePay] = useState(0);
   const [salBonus, setSalBonus] = useState(500);
   const [salDeduction, setSalDeduction] = useState(420);
 
-  // Add employee & Attendance forms
   const [newEmpName, setNewEmpName] = useState("周俊傑");
   const [newEmpType, setNewEmpType] = useState<"FULL_TIME" | "PART_TIME">("PART_TIME");
   const [attEmpId, setAttEmpId] = useState("EMP-003");
@@ -49,13 +45,13 @@ export function HrWorkspace() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="px-section-label font-bold text-px-navy">
-              HR MODULE · 5 TABLES · 51 COLUMNS
+              HUMAN RESOURCES MANAGEMENT
             </span>
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-              人力資源模組（排班 · 出勤加班 · 跨店支援 · 計薪拋轉）
+              人力資源管理中心（排班 · 出勤加班 · 跨店支援 · 計薪）
             </h1>
             <p className="mt-1.5 text-sm text-neutral-800">
-              依正職（月薪制）與 PT（時薪制）計算實發薪資；確認為 <code className="rounded bg-white px-1 font-mono">CONFIRMED</code> 後拋轉財務執行撥款。
+              依正職月薪制與計時時薪制計算應發薪資，完成確認後自動通知財務中心執行薪資撥款。
             </p>
           </div>
           <div className="flex gap-2">
@@ -74,14 +70,14 @@ export function HrWorkspace() {
         <section className="px-card overflow-hidden">
           <div className="border-b-[1.5px] border-px-ink bg-px-paper px-5 py-3.5">
             <span className="px-section-label text-px-navy font-bold">01 / EMPLOYEES ROSTER</span>
-            <h2 className="text-lg font-bold">門市與總部員工名冊（employees）</h2>
+            <h2 className="text-lg font-bold">門市與總部員工名冊</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-px-ink/30 bg-px-ice/60 font-mono">
+              <thead className="border-b border-px-ink/30 bg-px-ice/60">
                 <tr>
                   <th className="px-4 py-2.5">編號 / 姓名</th>
-                  <th className="px-4 py-2.5">類別</th>
+                  <th className="px-4 py-2.5">聘僱別</th>
                   <th className="px-4 py-2.5">門市 / 部門</th>
                   <th className="px-4 py-2.5">技能認證</th>
                 </tr>
@@ -95,11 +91,11 @@ export function HrWorkspace() {
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`rounded-full border border-px-ink px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                        className={`rounded-full border border-px-ink px-2.5 py-0.5 text-[10px] font-bold ${
                           emp.employee_type === "FULL_TIME" ? "bg-px-mint" : "bg-px-yellow"
                         }`}
                       >
-                        {emp.employee_type}
+                        {labelZh(emp.employee_type)}
                       </span>
                     </td>
                     <td className="px-4 py-3">
@@ -114,10 +110,9 @@ export function HrWorkspace() {
           </div>
         </section>
 
-        {/* Quick Schedule + Cross-store Support */}
         <section className="px-card p-5">
-          <div className="px-section-label text-px-navy font-bold">02 / SCHEDULING & CROSS-STORE SUPPORT</div>
-          <h2 className="mt-1 text-lg font-bold">快速排班與跨店支援調度</h2>
+          <div className="px-section-label text-px-navy font-bold">02 / SCHEDULING & ATTENDANCE</div>
+          <h2 className="mt-1 text-lg font-bold">排班、打卡與跨店支援調度</h2>
 
           <form
             onSubmit={(e) => {
@@ -137,7 +132,7 @@ export function HrWorkspace() {
             }}
             className="mt-3 space-y-2.5 rounded-xl border border-px-ink/30 bg-px-paper/50 p-3.5 text-xs"
           >
-            <div className="font-bold">新增門市排班 (work_schedules)</div>
+            <div className="font-bold">新增門市排班</div>
             <div className="grid grid-cols-3 gap-2">
               <select value={schEmpId} onChange={(e) => setSchEmpId(e.target.value)} className="px-input">
                 {employees.map((e) => (
@@ -175,7 +170,7 @@ export function HrWorkspace() {
             }}
             className="mt-3 space-y-2.5 rounded-xl border border-px-ink/30 bg-px-ice/50 p-3.5 text-xs"
           >
-            <div className="font-bold">跨店支援調度 (support_records · 大安店 → 信義店)</div>
+            <div className="font-bold">跨店支援調度（大安店 → 信義店）</div>
             <div className="grid grid-cols-2 gap-2">
               <select value={supEmpId} onChange={(e) => setSupEmpId(e.target.value)} className="px-input">
                 {employees.map((e) => (
@@ -190,7 +185,7 @@ export function HrWorkspace() {
           </form>
 
           <div className="mt-3 text-[11px] text-neutral-600">
-            現有 {schedules.length} 筆排班 · {attendance.length} 筆打卡 · {supports.length} 筆跨店支援
+            目前共 {schedules.length} 筆排班 · {attendance.length} 筆出勤 · {supports.length} 筆跨店支援
           </div>
 
           <form
@@ -242,8 +237,8 @@ export function HrWorkspace() {
           >
             <input type="text" value={newEmpName} onChange={(e) => setNewEmpName(e.target.value)} placeholder="新員工姓名" className="px-input" />
             <select value={newEmpType} onChange={(e) => setNewEmpType(e.target.value as "FULL_TIME" | "PART_TIME")} className="px-input">
-              <option value="PART_TIME">PT 計時</option>
-              <option value="FULL_TIME">正職</option>
+              <option value="PART_TIME">計時人員</option>
+              <option value="FULL_TIME">正職人員</option>
             </select>
             <button type="submit" disabled={busy} className="rounded-lg border border-px-ink bg-px-navy font-bold text-white">
               新增員工
@@ -256,7 +251,7 @@ export function HrWorkspace() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
         <section className="px-card p-6">
           <div className="px-section-label text-px-navy font-bold">03 / SALARY CALCULATION</div>
-          <h2 className="mt-1 text-lg font-bold">月結薪資試算（正職 / PT 公式）</h2>
+          <h2 className="mt-1 text-lg font-bold">月結薪資試算</h2>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -285,14 +280,14 @@ export function HrWorkspace() {
               <select value={salEmpId} onChange={(e) => setSalEmpId(e.target.value)} className="px-input">
                 {employees.map((e) => (
                   <option key={e.id} value={e.id}>
-                    {e.name} ({e.employee_type})
+                    {e.name} ({labelZh(e.employee_type)})
                   </option>
                 ))}
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block font-bold">計薪工時 (hr)</label>
+                <label className="mb-1 block font-bold">計薪工時 (小時)</label>
                 <input type="number" min={1} value={salHours} onChange={(e) => setSalHours(Number(e.target.value))} className="px-input" />
               </div>
               <div>
@@ -309,31 +304,31 @@ export function HrWorkspace() {
               </div>
             </div>
             <div className="flex items-center justify-between rounded-xl border border-px-ink bg-px-ice px-3.5 py-2.5 text-sm">
-              <span>實發應付薪資 (net_salary)</span>
+              <span>實發應付薪資</span>
               <span className="font-bold text-px-navy">{formatNtd(previewNet)}</span>
             </div>
             <button type="submit" disabled={busy} className="px-btn px-btn-navy w-full">
-              產生薪資單並確認 (CONFIRMED) ↗︎
+              產生薪資單並確認核發 ↗︎
             </button>
           </form>
         </section>
 
         <section className="px-card overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-px-ink bg-px-paper px-5 py-3.5">
-            <h3 className="font-bold">薪資紀錄與財務撥款對接（salary_records）</h3>
+            <h3 className="font-bold">薪資核算清冊</h3>
             <Link href="/finance/payroll" className="text-xs font-bold text-px-navy underline">
               前往財務薪資撥款頁 ↗︎
             </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-px-ink/30 bg-px-ice/60 font-mono">
+              <thead className="border-b border-px-ink/30 bg-px-ice/60">
                 <tr>
                   <th className="px-4 py-2.5">薪資單號 / 員工</th>
                   <th className="px-4 py-2.5">年月</th>
                   <th className="px-4 py-2.5 text-right">工時</th>
                   <th className="px-4 py-2.5 text-right">實發薪資</th>
-                  <th className="px-4 py-2.5">狀態 / 拋轉</th>
+                  <th className="px-4 py-2.5">撥款狀態</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200">
@@ -351,7 +346,7 @@ export function HrWorkspace() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`rounded-full border border-px-ink px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                            className={`rounded-full border border-px-ink px-2.5 py-0.5 text-[10px] font-bold ${
                               sal.payment_status === "PAID"
                                 ? "bg-px-mint"
                                 : sal.payment_status === "CONFIRMED"
@@ -359,7 +354,7 @@ export function HrWorkspace() {
                                   : "bg-white"
                             }`}
                           >
-                            {sal.payment_status}
+                            {labelZh(sal.payment_status)}
                           </span>
                           {sal.payment_status === "DRAFT" && (
                             <button

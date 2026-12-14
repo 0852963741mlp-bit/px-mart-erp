@@ -15,14 +15,14 @@ export function SiteFooter() {
               className="h-9 w-auto sm:h-11"
             />
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/80">
-              全聯福利中心 ERP 管理資訊系統專題 — 整合銷售行銷（4表）、生產庫存（10表）、人力資源（5表）與財務管理（10表），嚴格遵守團隊 29 張表、250 個欄位唯一真理規範。
+              全聯福利中心企業營運管理平台 — 整合門市銷售與惜食光、生鮮供應鏈庫存、門市排班人力與財務總帳管理，提供全通路即時營運作業。
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
             <div className="space-y-2">
               <div className="font-mono text-[11px] uppercase tracking-wider text-px-sky">
-                四大模組
+                營運模組
               </div>
               <ul className="space-y-1.5 text-white/85">
                 <li>
@@ -50,7 +50,7 @@ export function SiteFooter() {
 
             <div className="space-y-2">
               <div className="font-mono text-[11px] uppercase tracking-wider text-px-sky">
-                財務子系統
+                財務作業
               </div>
               <ul className="space-y-1.5 text-white/85">
                 <li>
@@ -78,12 +78,12 @@ export function SiteFooter() {
 
             <div className="space-y-2">
               <div className="font-mono text-[11px] uppercase tracking-wider text-px-sky">
-                架構整合
+                跨部門整合
               </div>
               <ul className="space-y-1.5 text-white/85">
                 <li>
                   <Link href="/integration" className="hover:text-px-sky">
-                    跨模組資料流 ↗︎
+                    跨模組流程總覽 ↗︎
                   </Link>
                 </li>
                 <li>
@@ -97,9 +97,9 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-8 flex flex-col justify-between gap-3 border-t border-white/20 pt-5 text-xs text-white/70 sm:flex-row sm:items-center">
-          <span>© 2026 PX Mart ERP 專題團隊 · 保留原組員 px-mart-erp-copilot Skill 完整相容性</span>
+          <span>© 2026 全聯福利中心 PX Mart 企業營運管理系統</span>
           <span className="font-mono text-[11px] text-px-sky">
-            4 MODULES · 29 TABLES · 250 COLUMNS · SINGLE SOURCE OF TRUTH
+            SALES · SUPPLY CHAIN · HUMAN RESOURCES · FINANCE
           </span>
         </div>
       </div>

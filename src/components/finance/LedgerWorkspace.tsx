@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useErpData } from "@/hooks/useErpData";
-import { formatNtd, roundMoney, todayDate } from "@/lib/formatters";
+import { formatNtd, labelZh, roundMoney, todayDate } from "@/lib/formatters";
 import { NoticeBanner } from "@/components/layout/NoticeBanner";
 import { FinanceSubNav } from "@/components/finance/FinanceSubNav";
 
@@ -22,9 +22,8 @@ export function LedgerWorkspace() {
   const [debitAmt, setDebitAmt] = useState(1200);
   const [creditAmt, setCreditAmt] = useState(1200);
 
-  // New Account form
-  const [accCode, setAccCode] = useState("6201");
-  const [accName, setAccName] = useState("冷鏈水電維修費");
+  const [accCode, setAccCode] = useState("6301");
+  const [accName, setAccName] = useState("門市廣宣印刷費");
   const [accType, setAccType] = useState<"ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE">("EXPENSE");
 
   const isBalanced = debitAmt > 0 && roundMoney(debitAmt) === roundMoney(creditAmt);
@@ -38,11 +37,10 @@ export function LedgerWorkspace() {
       <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
         {/* Double-entry Voucher Builder */}
         <section className="px-card p-6">
-          <div className="px-section-label text-px-navy font-bold">01 / DOUBLE-ENTRY VOUCHER BUILDER</div>
-          <h2 className="mt-1 text-xl font-bold">開立會計傳票（journal_entries & lines）</h2>
+          <div className="px-section-label text-px-navy font-bold">01 / VOUCHER ENTRY</div>
+          <h2 className="mt-1 text-xl font-bold">開立會計傳票</h2>
           <p className="mt-1 text-xs text-neutral-600">
-            必須符合 <code className="font-mono">SUM(debit_amount) === SUM(credit_amount)</code> 且目標會計期間為{" "}
-            <code className="font-mono">OPEN</code>，否則系統強制阻擋過帳。
+            採用複式簿記原則，傳票借貸金額須完全平衡且所屬會計期間須為「開放中」始可過帳。
           </p>
 
           <form
@@ -88,7 +86,7 @@ export function LedgerWorkspace() {
                 <select value={selectedPeriod?.id ?? periodId} onChange={(e) => setPeriodId(e.target.value)} className="px-input">
                   {periods.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.period_year}/{p.period_month} ({p.period_status})
+                      {p.period_year} 年 {p.period_month} 月（{labelZh(p.period_status)}）
                     </option>
                   ))}
                 </select>
@@ -96,13 +94,13 @@ export function LedgerWorkspace() {
             </div>
 
             <div>
-              <label className="mb-1 block font-bold">傳票摘要 (description)</label>
+              <label className="mb-1 block font-bold">傳票摘要</label>
               <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} className="px-input" />
             </div>
 
             <div className="grid gap-3 rounded-xl border border-px-ink/30 bg-px-paper/60 p-3.5 sm:grid-cols-2">
               <div className="space-y-2">
-                <div className="font-mono text-[11px] font-bold text-px-navy">借方明細 (DEBIT)</div>
+                <div className="text-[11px] font-bold text-px-navy">借方科目與金額</div>
                 <select value={debitAcc} onChange={(e) => setDebitAcc(e.target.value)} className="px-input">
                   {accounts.filter((a) => a.is_active).map((a) => (
                     <option key={a.id} value={a.id}>
@@ -114,7 +112,7 @@ export function LedgerWorkspace() {
               </div>
 
               <div className="space-y-2">
-                <div className="font-mono text-[11px] font-bold text-px-red">貸方明細 (CREDIT)</div>
+                <div className="text-[11px] font-bold text-px-red">貸方科目與金額</div>
                 <select value={creditAcc} onChange={(e) => setCreditAcc(e.target.value)} className="px-input">
                   {accounts.filter((a) => a.is_active).map((a) => (
                     <option key={a.id} value={a.id}>
@@ -132,11 +130,11 @@ export function LedgerWorkspace() {
               }`}
             >
               <span>借方 {formatNtd(debitAmt)} vs 貸方 {formatNtd(creditAmt)}</span>
-              <span>{isBalanced ? "✓ 借貸平衡" : "✕ 借貸不平 (禁止過帳)"}</span>
+              <span>{isBalanced ? "借貸平衡" : "借貸不平"}</span>
             </div>
 
             <button type="submit" disabled={busy} className="px-btn px-btn-navy w-full">
-              開立並過帳傳票 (POSTED) ↗︎
+              開立並過帳傳票 ↗︎
             </button>
           </form>
         </section>
@@ -154,7 +152,7 @@ export function LedgerWorkspace() {
               >
                 <div>
                   <div className="font-bold text-sm">
-                    {p.period_year} 年 {p.period_month} 月 ({p.id})
+                    {p.period_year} 年 {p.period_month} 月
                   </div>
                   <div className="font-mono text-[11px] text-neutral-600">
                     {p.start_date} ~ {p.end_date}
@@ -162,11 +160,11 @@ export function LedgerWorkspace() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`rounded-full border border-px-ink px-3 py-0.5 font-mono font-bold ${
+                    className={`rounded-full border border-px-ink px-3 py-0.5 font-bold ${
                       p.period_status === "OPEN" ? "bg-px-mint" : "bg-px-blush text-px-red"
                     }`}
                   >
-                    {p.period_status}
+                    {labelZh(p.period_status)}
                   </span>
                   <button
                     type="button"
@@ -184,14 +182,14 @@ export function LedgerWorkspace() {
           </div>
 
           <div className="mt-5 border-t-[1.5px] border-px-ink/20 pt-4">
-            <h3 className="text-sm font-bold">會計科目表（chart_of_accounts · {accounts.length} 科目）</h3>
+            <h3 className="text-sm font-bold">會計科目表（共 {accounts.length} 項科目）</h3>
             <div className="mt-2.5 max-h-56 overflow-y-auto rounded-xl border border-px-ink/30">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 border-b border-px-ink/30 bg-px-paper font-mono">
+                <thead className="sticky top-0 border-b border-px-ink/30 bg-px-paper">
                   <tr>
                     <th className="px-3 py-2">代碼</th>
                     <th className="px-3 py-2">科目名稱</th>
-                    <th className="px-3 py-2">類別 / 餘額</th>
+                    <th className="px-3 py-2">類別 / 正常餘額</th>
                     <th className="px-3 py-2 text-right">狀態</th>
                   </tr>
                 </thead>
@@ -200,8 +198,8 @@ export function LedgerWorkspace() {
                     <tr key={a.id}>
                       <td className="px-3 py-2 font-mono font-bold">{a.account_code}</td>
                       <td className="px-3 py-2 font-medium">{a.account_name}</td>
-                      <td className="px-3 py-2 font-mono text-[10px]">
-                        {a.account_type} · {a.normal_balance}
+                      <td className="px-3 py-2 text-[11px]">
+                        {labelZh(a.account_type === "EXPENSE" ? "EXPENSE_TYPE" : a.account_type)} · {labelZh(a.normal_balance)}
                       </td>
                       <td className="px-3 py-2 text-right">
                         <button
@@ -235,15 +233,15 @@ export function LedgerWorkspace() {
                   },
                 });
               }}
-              className="mt-3 grid grid-cols-[90px_1fr_110px_80px] gap-2 text-xs"
+              className="mt-3 grid grid-cols-[90px_1fr_100px_80px] gap-2 text-xs"
             >
               <input type="text" value={accCode} onChange={(e) => setAccCode(e.target.value)} placeholder="代碼" className="px-input" />
               <input type="text" value={accName} onChange={(e) => setAccName(e.target.value)} placeholder="科目名稱" className="px-input" />
               <select value={accType} onChange={(e) => setAccType(e.target.value as "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE")} className="px-input">
-                <option value="EXPENSE">EXPENSE</option>
-                <option value="ASSET">ASSET</option>
-                <option value="LIABILITY">LIABILITY</option>
-                <option value="REVENUE">REVENUE</option>
+                <option value="EXPENSE">費用類</option>
+                <option value="ASSET">資產類</option>
+                <option value="LIABILITY">負債類</option>
+                <option value="REVENUE">收入類</option>
               </select>
               <button type="submit" disabled={busy} className="rounded-lg border border-px-ink bg-px-navy font-bold text-white">
                 新增
@@ -257,7 +255,7 @@ export function LedgerWorkspace() {
       <section className="px-card mt-8 overflow-hidden">
         <div className="border-b-[1.5px] border-px-ink bg-px-paper px-5 py-3.5">
           <span className="px-section-label text-px-navy font-bold">03 / GENERAL LEDGER VOUCHERS</span>
-          <h2 className="text-lg font-bold">總帳傳票與分錄明細（涵蓋銷售 / 報廢 / 採購 / 盤點 / 薪資 / 費用拋轉）</h2>
+          <h2 className="text-lg font-bold">總帳傳票與分錄明細</h2>
         </div>
         <div className="divide-y divide-neutral-200">
           {entries.map((je) => {
@@ -269,16 +267,16 @@ export function LedgerWorkspace() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-sm font-bold text-px-navy">{je.voucher_no}</span>
-                    <span className="rounded-full border border-px-ink bg-px-sky px-2.5 py-0.5 font-mono text-[10px] font-bold">
-                      {je.source_type}
+                    <span className="rounded-full border border-px-ink bg-px-sky px-2.5 py-0.5 text-[10px] font-bold">
+                      {labelZh(je.source_type)}
                     </span>
-                    <span className="rounded-full border border-px-ink bg-px-mint px-2.5 py-0.5 font-mono text-[10px] font-bold">
-                      {je.posting_status}
+                    <span className="rounded-full border border-px-ink bg-px-mint px-2.5 py-0.5 text-[10px] font-bold">
+                      {labelZh(je.posting_status)}
                     </span>
                     <span className="text-xs font-semibold">{je.description}</span>
                   </div>
                   <div className="font-mono text-xs text-neutral-600">
-                    {je.voucher_date} · 期間 {je.accounting_period_id} · 借貸 {formatNtd(totalD)} / {formatNtd(totalC)}
+                    {je.voucher_date} · 借貸 {formatNtd(totalD)} / {formatNtd(totalC)}
                   </div>
                 </div>
 

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { useErpData } from "@/hooks/useErpData";
-import { formatNtd, getProductImage, getStoreLabel, todayDate } from "@/lib/formatters";
+import { formatNtd, getProductImage, getStoreLabel, labelZh, todayDate } from "@/lib/formatters";
 import { NoticeBanner } from "@/components/layout/NoticeBanner";
 
 export function ProductionWorkspace() {
@@ -19,7 +19,6 @@ export function ProductionWorkspace() {
   const stockCounts = snapshot?.tables.stock_counts ?? [];
   const stockCountItems = snapshot?.tables.stock_count_items ?? [];
 
-  // Procurement + Receiving form
   const [supplierId, setSupplierId] = useState("SUP-001");
   const [productId, setProductId] = useState("PROD-MK-002");
   const [orderedQty, setOrderedQty] = useState(50);
@@ -29,7 +28,6 @@ export function ProductionWorkspace() {
   const [expiryDate, setExpiryDate] = useState("2026-12-26");
   const [rejectionReason, setRejectionReason] = useState("外箱微損退回供應商");
 
-  // Replenishment form
   const warehouseOptions = useMemo(() => {
     return inventory
       .filter((i) => i.storage_location === "WAREHOUSE" && i.quantity > 0)
@@ -45,13 +43,11 @@ export function ProductionWorkspace() {
   const [repQty, setRepQty] = useState(10);
   const activeWh = warehouseOptions.find((x) => x.inv.id === whInvId) ?? warehouseOptions[0];
 
-  // Stock Count form
   const [scInvId, setScInvId] = useState("");
   const [actualQty, setActualQty] = useState(37);
   const [diffReason, setDiffReason] = useState("現場冷藏陳列破損未即時登記");
   const activeScInv = inventory.find((i) => i.id === scInvId) ?? inventory[0];
 
-  // Master data forms (Product & Supplier)
   const [newProdName, setNewProdName] = useState("OFF COFFEE 冰美式");
   const [newProdBarcode, setNewProdBarcode] = useState("4710088991122");
   const [newProdPrice, setNewProdPrice] = useState(35);
@@ -116,14 +112,13 @@ export function ProductionWorkspace() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="px-section-label font-bold text-px-ink/80">
-              PRODUCTION MODULE · 10 TABLES · 76 COLUMNS
+              SUPPLY CHAIN & INVENTORY
             </span>
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-              生產、供應鏈與庫存模組（採購驗收 · FEFO 補貨 · 盤點盤盈虧）
+              生產、供應鏈與庫存管理（採購驗收 · 補貨 · 盤點）
             </h1>
             <p className="mt-1.5 text-sm text-neutral-800">
-              嚴格區分 <code className="rounded bg-white/80 px-1 font-mono">product_batches</code>（效期與進價）與{" "}
-              <code className="rounded bg-white/80 px-1 font-mono">inventory</code>（倉庫/賣場數量），驗收立應付帳款、盤點拋轉盤盈虧傳票。
+              依商品批號效期控管倉庫與賣場雙儲位，採購驗收後自動建立應付貨款，盤點差異同步拋轉帳務調整。
             </p>
           </div>
           <div className="flex gap-2">
@@ -142,21 +137,21 @@ export function ProductionWorkspace() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-px-ink bg-px-paper px-5 py-3.5">
           <div>
             <span className="px-section-label text-px-navy font-bold">01 / FEFO INVENTORY & BATCHES</span>
-            <h2 className="text-lg font-bold">批號效期與門市庫存分佈（product_batches × inventory）</h2>
+            <h2 className="text-lg font-bold">批號效期與門市庫存分佈</h2>
           </div>
-          <span className="font-mono text-xs text-neutral-600">先到期先出 (FEFO) 排序</span>
+          <span className="text-xs font-medium text-neutral-600">依先到期先出原則管理</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-px-ink/30 bg-px-ice/60 font-mono">
+            <thead className="border-b border-px-ink/30 bg-px-ice/60">
               <tr>
                 <th className="px-4 py-2.5">商品</th>
                 <th className="px-4 py-2.5">批號 / 門市</th>
                 <th className="px-4 py-2.5">儲位</th>
                 <th className="px-4 py-2.5">有效期限</th>
-                <th className="px-4 py-2.5 text-right">進價 (unit_cost)</th>
-                <th className="px-4 py-2.5 text-right">數量</th>
+                <th className="px-4 py-2.5 text-right">進貨單價</th>
+                <th className="px-4 py-2.5 text-right">庫存數量</th>
                 <th className="px-4 py-2.5 text-right">存貨金額</th>
               </tr>
             </thead>
@@ -179,7 +174,9 @@ export function ProductionWorkspace() {
                         )}
                         <div>
                           <div className="font-bold">{prod?.name ?? batch?.product_id}</div>
-                          <div className="font-mono text-[10px] text-neutral-500">{prod?.storage_type}</div>
+                          <div className="text-[11px] text-neutral-500">
+                            {prod ? labelZh(prod.storage_type) : ""}
+                          </div>
                         </div>
                       </div>
                     </td>
@@ -189,11 +186,11 @@ export function ProductionWorkspace() {
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`rounded-full border border-px-ink px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                        className={`rounded-full border border-px-ink px-2.5 py-0.5 text-[10px] font-bold ${
                           inv.storage_location === "SALES_FLOOR" ? "bg-px-sky" : "bg-px-yellow"
                         }`}
                       >
-                        {inv.storage_location}
+                        {labelZh(inv.storage_location)}
                       </span>
                     </td>
                     <td className="px-4 py-3 font-mono">{batch?.expiry_date}</td>
@@ -210,15 +207,14 @@ export function ProductionWorkspace() {
         </div>
       </section>
 
-      {/* Three Operational Actions: Purchase+Receive, Replenish, Stock Count */}
+      {/* Three Operational Actions */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Purchase & Receiving */}
         <section className="px-card p-5">
           <div className="px-section-label text-px-navy font-bold">02 / PROCURE TO RECEIVE</div>
-          <h3 className="mt-1 text-lg font-bold">採購到貨驗收（拋轉應付帳款）</h3>
+          <h3 className="mt-1 text-lg font-bold">採購到貨驗收</h3>
           <form onSubmit={handlePurchaseReceive} className="mt-4 space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-bold">供應商 (suppliers)</label>
+              <label className="mb-1 block font-bold">供應商</label>
               <select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} className="px-input">
                 {suppliers.map((s) => (
                   <option key={s.id} value={s.id}>{s.name} ({s.payment_terms})</option>
@@ -226,7 +222,7 @@ export function ProductionWorkspace() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block font-bold">採購商品 (products)</label>
+              <label className="mb-1 block font-bold">採購商品</label>
               <select value={productId} onChange={(e) => setProductId(e.target.value)} className="px-input">
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
@@ -259,23 +255,22 @@ export function ProductionWorkspace() {
             </div>
             {rejectedQty > 0 && (
               <div>
-                <label className="mb-1 block font-bold">退貨原因 (必填)</label>
+                <label className="mb-1 block font-bold">退貨原因</label>
                 <input type="text" value={rejectionReason} onChange={(e) => setRejectionReason(e.target.value)} className="px-input" />
               </div>
             )}
             <button type="submit" disabled={busy} className="px-btn px-btn-navy w-full">
-              完成驗收 → 入庫並立應付帳款 ↗︎
+              完成驗收並立應付貨款 ↗︎
             </button>
           </form>
         </section>
 
-        {/* Replenishment */}
         <section className="px-card p-5">
-          <div className="px-section-label text-px-navy font-bold">03 / FEFO REPLENISHMENT</div>
+          <div className="px-section-label text-px-navy font-bold">03 / REPLENISHMENT</div>
           <h3 className="mt-1 text-lg font-bold">倉庫 → 賣場陳列補貨</h3>
           <form onSubmit={handleReplenish} className="mt-4 space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-bold">選擇倉庫 (WAREHOUSE) 批號</label>
+              <label className="mb-1 block font-bold">選擇倉庫來源批號</label>
               <select value={activeWh?.inv.id ?? ""} onChange={(e) => setWhInvId(e.target.value)} className="px-input">
                 {warehouseOptions.map(({ inv, batch, prod }) => (
                   <option key={inv.id} value={inv.id}>
@@ -285,7 +280,7 @@ export function ProductionWorkspace() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block font-bold">補貨數量 (replenishment_qty)</label>
+              <label className="mb-1 block font-bold">補貨數量</label>
               <input
                 type="number"
                 min={1}
@@ -296,12 +291,12 @@ export function ProductionWorkspace() {
               />
             </div>
             <button type="submit" disabled={busy || !activeWh} className="px-btn px-btn-dark w-full">
-              調撥至賣場 (SALES_FLOOR) →
+              調撥至賣場陳列架 →
             </button>
           </form>
 
           <div className="mt-5 border-t border-neutral-200 pt-3 text-xs">
-            <div className="font-bold">最近補貨紀錄 ({replenishments.length})</div>
+            <div className="font-bold">最近補貨紀錄（共 {replenishments.length} 筆）</div>
             <div className="mt-2 space-y-1.5">
               {replenishments.slice(0, 3).map((r) => (
                 <div key={r.id} className="flex justify-between rounded bg-px-paper px-2.5 py-1.5 font-mono text-[11px]">
@@ -313,10 +308,9 @@ export function ProductionWorkspace() {
           </div>
         </section>
 
-        {/* Stock Count */}
         <section className="px-card p-5">
-          <div className="px-section-label text-px-navy font-bold">04 / STOCK COUNT & VARIANCE</div>
-          <h3 className="mt-1 text-lg font-bold">門市盤點覆核（拋轉盤盈虧）</h3>
+          <div className="px-section-label text-px-navy font-bold">04 / STOCK COUNT</div>
+          <h3 className="mt-1 text-lg font-bold">門市庫存盤點覆核</h3>
           <form onSubmit={handleStockCount} className="mt-4 space-y-3 text-xs">
             <div>
               <label className="mb-1 block font-bold">盤點庫存項目</label>
@@ -326,7 +320,7 @@ export function ProductionWorkspace() {
                   const prod = products.find((p) => p.id === batch?.product_id);
                   return (
                     <option key={inv.id} value={inv.id}>
-                      [{inv.storage_location}] {prod?.name} · 帳面 {inv.quantity}
+                      [{labelZh(inv.storage_location)}] {prod?.name} · 帳面 {inv.quantity}
                     </option>
                   );
                 })}
@@ -338,7 +332,7 @@ export function ProductionWorkspace() {
                 <div className="px-input bg-px-paper font-bold">{activeScInv?.quantity ?? 0}</div>
               </div>
               <div>
-                <label className="mb-1 block font-bold">實盤數量 (actual_qty)</label>
+                <label className="mb-1 block font-bold">實盤數量</label>
                 <input type="number" min={0} value={actualQty} onChange={(e) => setActualQty(Number(e.target.value))} className="px-input" />
               </div>
             </div>
@@ -347,12 +341,12 @@ export function ProductionWorkspace() {
               <input type="text" value={diffReason} onChange={(e) => setDiffReason(e.target.value)} className="px-input" />
             </div>
             <button type="submit" disabled={busy || !activeScInv} className="px-btn bg-px-yellow w-full">
-              核准盤點 → 調帳並拋轉財務傳票 ↗︎
+              核准盤點並調帳 ↗︎
             </button>
           </form>
 
           <div className="mt-5 border-t border-neutral-200 pt-3 text-xs">
-            <div className="font-bold">最近採購與盤點 ({purchaseOrders.length} 採購 / {stockCounts.length} 盤點)</div>
+            <div className="font-bold">最近採購與盤點（{purchaseOrders.length} 採購 / {stockCounts.length} 盤點）</div>
             <div className="mt-2 space-y-1.5">
               {receivingRecords.slice(0, 2).map((rv) => (
                 <div key={rv.id} className="flex justify-between rounded bg-px-paper px-2.5 py-1.5 font-mono text-[11px]">
@@ -371,10 +365,10 @@ export function ProductionWorkspace() {
         </section>
       </div>
 
-      {/* Master Data: Products & Suppliers */}
+      {/* Master Data */}
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="px-card p-5">
-          <div className="px-section-label text-px-navy font-bold">05 / PRODUCTS MASTER (products)</div>
+          <div className="px-section-label text-px-navy font-bold">05 / MERCHANDISE CATALOG</div>
           <h3 className="mt-1 text-lg font-bold">商品主檔管理（共 {products.length} 項）</h3>
           <form
             onSubmit={(e) => {
@@ -404,7 +398,7 @@ export function ProductionWorkspace() {
         </section>
 
         <section className="px-card p-5">
-          <div className="px-section-label text-px-navy font-bold">06 / SUPPLIERS DIRECTORY (suppliers)</div>
+          <div className="px-section-label text-px-navy font-bold">06 / SUPPLIERS DIRECTORY</div>
           <h3 className="mt-1 text-lg font-bold">合作供應商名冊（共 {suppliers.length} 家）</h3>
           <div className="mt-2.5 flex flex-wrap gap-2 text-xs">
             {suppliers.map((s) => (

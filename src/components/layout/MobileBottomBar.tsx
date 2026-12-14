@@ -12,22 +12,22 @@ export function MobileBottomBar() {
       style={{ paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
     >
       <Link
-        href="/finance"
+        href="/marketing"
         className={`flex min-h-[44px] items-center justify-center rounded-[40px] border-[1.5px] border-px-ink text-sm font-bold shadow-brutal-sm ${
-          pathname.startsWith("/finance")
+          pathname === "/marketing"
             ? "bg-px-navy text-white"
             : "bg-px-yellow text-px-ink"
         }`}
       >
-        財務管理中心
+        門市收銀作業
       </Link>
       <Link
-        href="/integration"
+        href="/finance"
         className={`flex min-h-[44px] items-center justify-center rounded-[40px] border-[1.5px] border-px-ink text-sm font-bold shadow-brutal-sm ${
-          pathname === "/integration" ? "bg-px-sky text-px-ink" : "bg-white text-px-ink"
+          pathname.startsWith("/finance") ? "bg-px-sky text-px-ink" : "bg-white text-px-ink"
         }`}
       >
-        跨模組連結 ↗︎
+        財務管理中心 ↗︎
       </Link>
     </div>
   );

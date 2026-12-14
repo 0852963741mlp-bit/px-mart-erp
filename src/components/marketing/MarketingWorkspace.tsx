@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { useErpData } from "@/hooks/useErpData";
-import { formatNtd, getProductImage, getStoreLabel, roundMoney } from "@/lib/formatters";
+import { formatNtd, getProductImage, getStoreLabel, labelZh, roundMoney } from "@/lib/formatters";
 import { NoticeBanner } from "@/components/layout/NoticeBanner";
 
 export function MarketingWorkspace() {
@@ -111,20 +111,17 @@ export function MarketingWorkspace() {
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-[4.2%]">
       <NoticeBanner notice={notice} onClose={clearNotice} />
 
-      {/* Header Banner */}
       <div className="mb-7 rounded-2xl border-[1.5px] border-px-ink bg-px-yellow p-6 shadow-brutal">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="px-section-label font-bold text-px-ink/80">
-              MARKETING MODULE · 4 TABLES · 32 COLUMNS
+              SALES & MARKETING OPERATIONS
             </span>
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-              銷售與行銷模組（POS / 小時達 · 惜食光 · 商品報廢）
+              銷售與行銷作業中心（POS / 小時達 · 惜食光 · 商品報廢）
             </h1>
             <p className="mt-1.5 text-sm text-neutral-800">
-              結帳自動扣減 <code className="rounded bg-white/80 px-1 font-mono">inventory</code> 並拋轉財務{" "}
-              <code className="rounded bg-white/80 px-1 font-mono">sales_payments</code> 與傳票；報廢嚴格以{" "}
-              <code className="rounded bg-white/80 px-1 font-mono">product_batches.unit_cost</code> 計算損失。
+              結帳自動扣減賣場庫存並同步建立收款與入帳傳票；生鮮報廢依批號進貨成本認列損失。
             </p>
           </div>
           <div className="flex gap-2">
@@ -138,7 +135,6 @@ export function MarketingWorkspace() {
         </div>
       </div>
 
-      {/* POS Checkout + Scrap Grid */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* POS / PX Go Checkout */}
         <section className="px-card p-6">
@@ -148,31 +144,27 @@ export function MarketingWorkspace() {
           <form onSubmit={handleCheckout} className="mt-4 space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold">門市代碼 (store_id)</label>
-                <select
-                  value={storeId}
-                  onChange={(e) => setStoreId(e.target.value)}
-                  className="px-input"
-                >
+                <label className="mb-1 block text-xs font-bold">結帳門市</label>
+                <select value={storeId} onChange={(e) => setStoreId(e.target.value)} className="px-input">
                   <option value="STORE-TPE-001">{getStoreLabel("STORE-TPE-001")}</option>
                   <option value="STORE-TPE-002">{getStoreLabel("STORE-TPE-002")}</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">結帳通路 (channel)</label>
+                <label className="mb-1 block text-xs font-bold">結帳通路</label>
                 <select
                   value={channel}
                   onChange={(e) => setChannel(e.target.value as "POS_STORE" | "PX_GO_DELIVERY")}
                   className="px-input"
                 >
-                  <option value="POS_STORE">POS_STORE (實體門市收銀)</option>
-                  <option value="PX_GO_DELIVERY">PX_GO_DELIVERY (全聯小時達)</option>
+                  <option value="POS_STORE">實體門市收銀 POS</option>
+                  <option value="PX_GO_DELIVERY">全聯小時達外送</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold">賣場商品與批號 (SALES_FLOOR)</label>
+              <label className="mb-1 block text-xs font-bold">賣場商品與批號</label>
               <select
                 value={activeInvOption?.inv.id ?? ""}
                 onChange={(e) => setSelectedInvId(e.target.value)}
@@ -202,7 +194,7 @@ export function MarketingWorkspace() {
                     <strong className="text-px-navy">{formatNtd(previewUnitPrice)}</strong>
                   </div>
                   <div className="font-mono text-[11px] text-neutral-500">
-                    批號效期：{activeInvOption.batch.expiry_date} · 賣場庫存：{activeInvOption.inv.quantity}
+                    批號效期：{activeInvOption.batch.expiry_date} · 賣場庫存：{activeInvOption.inv.quantity} {activeInvOption.prod.unit}
                   </div>
                 </div>
               </div>
@@ -227,7 +219,7 @@ export function MarketingWorkspace() {
                   onChange={(e) => setSelectedPromoId(e.target.value)}
                   className="px-input"
                 >
-                  <option value="">不套用折扣</option>
+                  <option value="">原價結帳</option>
                   {promotions
                     .filter((p) => p.is_active && p.promo_type !== "POINTS_MULTIPLIER")
                     .map((p) => (
@@ -238,7 +230,7 @@ export function MarketingWorkspace() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">付款方式 (拋轉財務)</label>
+                <label className="mb-1 block text-xs font-bold">付款方式</label>
                 <select
                   value={paymentMethod}
                   onChange={(e) =>
@@ -246,16 +238,16 @@ export function MarketingWorkspace() {
                   }
                   className="px-input"
                 >
-                  <option value="PX_PAY">PX_PAY (PX Pay)</option>
-                  <option value="CASH">CASH (現金)</option>
-                  <option value="CREDIT_CARD">CREDIT_CARD (信用卡)</option>
-                  <option value="E_PAYMENT">E_PAYMENT (全支付/電支)</option>
+                  <option value="PX_PAY">PX Pay</option>
+                  <option value="CASH">現金</option>
+                  <option value="CREDIT_CARD">信用卡</option>
+                  <option value="E_PAYMENT">全支付／電子支付</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold">會員代碼 (member_id，空值不累點)</label>
+              <label className="mb-1 block text-xs font-bold">福利卡會員編號（未報會員則不累點）</label>
               <input
                 type="text"
                 value={memberId}
@@ -266,24 +258,24 @@ export function MarketingWorkspace() {
             </div>
 
             <div className="flex items-center justify-between rounded-xl border border-px-ink bg-px-ice px-4 py-3 text-sm">
-              <span>實收總金額（含惜食光試算）</span>
+              <span>應收總金額（含惜食光試算）</span>
               <span className="text-lg font-bold text-px-navy">
                 {formatNtd(roundMoney(previewUnitPrice * qty))}
               </span>
             </div>
 
             <button type="submit" disabled={busy || loading || !activeInvOption} className="px-btn px-btn-navy w-full">
-              確認結帳 → 扣庫存並拋轉財務傳票 ↗︎
+              確認結帳並入帳 ↗︎
             </button>
           </form>
         </section>
 
         {/* Fresh Scrap Form */}
         <section className="px-card p-6">
-          <div className="px-section-label text-px-red font-bold">02 / SCRAP RECORDS & COST LOSS</div>
+          <div className="px-section-label text-px-red font-bold">02 / SCRAP & LOSS CONTROL</div>
           <h2 className="mt-1 text-xl font-bold">生鮮／即期品報廢單</h2>
           <p className="mt-1 text-xs text-neutral-600">
-            依全聯規定：<code className="font-mono">cost_loss = scrap_qty × product_batches.unit_cost</code>（不可使用售價計算損失）。
+            報廢成本損失統一依批號進貨單價計算，並同步扣減門市現有庫存。
           </p>
 
           <form onSubmit={handleScrap} className="mt-4 space-y-4">
@@ -296,7 +288,7 @@ export function MarketingWorkspace() {
               >
                 {allStoreInvOptions.map(({ inv, batch, prod }) => (
                   <option key={inv.id} value={inv.id}>
-                    [{inv.storage_location}] {prod!.name} · 批號 {batch!.batch_number} · 進價 NT${batch!.unit_cost} · 餘 {inv.quantity}
+                    [{labelZh(inv.storage_location)}] {prod!.name} · 批號 {batch!.batch_number} · 進價 NT${batch!.unit_cost} · 餘 {inv.quantity}
                   </option>
                 ))}
               </select>
@@ -304,7 +296,7 @@ export function MarketingWorkspace() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold">報廢數量 (scrap_qty)</label>
+                <label className="mb-1 block text-xs font-bold">報廢數量</label>
                 <input
                   type="number"
                   min={1}
@@ -315,7 +307,7 @@ export function MarketingWorkspace() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">預估進價損失 (cost_loss)</label>
+                <label className="mb-1 block text-xs font-bold">預估成本損失</label>
                 <div className="px-input bg-px-blush font-bold text-px-red">
                   {formatNtd(roundMoney((activeScrapOption?.batch?.unit_cost ?? 0) * scrapQty))}
                 </div>
@@ -323,7 +315,7 @@ export function MarketingWorkspace() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold">報廢原因 (reason)</label>
+              <label className="mb-1 block text-xs font-bold">報廢原因</label>
               <input
                 type="text"
                 value={scrapReason}
@@ -333,13 +325,13 @@ export function MarketingWorkspace() {
             </div>
 
             <button type="submit" disabled={busy || loading || !activeScrapOption} className="px-btn px-btn-dark w-full">
-              提交報廢單 → 扣減庫存並立帳財務報廢損失 ↗︎
+              提交報廢單並認列損失 ↗︎
             </button>
           </form>
 
           {/* Active Promotions */}
           <div className="mt-6 border-t-[1.5px] border-px-ink/20 pt-5">
-            <h3 className="text-sm font-bold">促銷規則管理（promotions）</h3>
+            <h3 className="text-sm font-bold">促銷活動管理</h3>
             <div className="mt-2.5 space-y-2">
               {promotions.map((promo) => (
                 <div
@@ -348,8 +340,8 @@ export function MarketingWorkspace() {
                 >
                   <div>
                     <div className="font-bold">{promo.name}</div>
-                    <div className="font-mono text-[11px] text-neutral-600">
-                      {promo.promo_type} · 數值 {promo.discount_value}
+                    <div className="text-[11px] text-neutral-600">
+                      {labelZh(promo.promo_type)} · 數值 {promo.discount_value}
                     </div>
                   </div>
                   <button
@@ -381,13 +373,13 @@ export function MarketingWorkspace() {
                   },
                 });
               }}
-              className="mt-3 grid grid-cols-[1fr_120px_70px_70px] gap-2 text-xs"
+              className="mt-3 grid grid-cols-[1fr_110px_70px_70px] gap-2 text-xs"
             >
               <input type="text" value={promoName} onChange={(e) => setPromoName(e.target.value)} placeholder="新促銷活動名稱" className="px-input" />
               <select value={promoType} onChange={(e) => setPromoType(e.target.value as "DISCOUNT_RATE" | "BOGO" | "POINTS_MULTIPLIER")} className="px-input">
                 <option value="DISCOUNT_RATE">打折</option>
                 <option value="BOGO">買一送一</option>
-                <option value="POINTS_MULTIPLIER">點數倍率</option>
+                <option value="POINTS_MULTIPLIER">點數加倍</option>
               </select>
               <input type="number" step="0.05" value={promoValue} onChange={(e) => setPromoValue(Number(e.target.value))} className="px-input" />
               <button type="submit" disabled={busy} className="rounded-lg border border-px-ink bg-px-navy font-bold text-white">
@@ -402,11 +394,11 @@ export function MarketingWorkspace() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
         <section className="px-card overflow-hidden">
           <div className="border-b-[1.5px] border-px-ink bg-px-paper px-5 py-3.5">
-            <h3 className="font-bold">銷售訂單紀錄（sales_orders & sales_order_items）</h3>
+            <h3 className="font-bold">門市銷售訂單紀錄</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-px-ink/30 bg-px-ice/60 font-mono">
+              <thead className="border-b border-px-ink/30 bg-px-ice/60">
                 <tr>
                   <th className="px-4 py-2.5">訂單編號</th>
                   <th className="px-4 py-2.5">通路 / 商品</th>
@@ -438,8 +430,8 @@ export function MarketingWorkspace() {
                             <div className="font-semibold">
                               {firstProd?.name ?? "門市商品"} {items.length > 1 ? `等 ${items.length} 項` : ""}
                             </div>
-                            <div className="font-mono text-[10px] text-neutral-500">
-                              {ord.channel} · {ord.member_id ?? "非會員"}
+                            <div className="text-[11px] text-neutral-500">
+                              {labelZh(ord.channel)} · {ord.member_id ?? "非會員"}
                             </div>
                           </div>
                         </div>
@@ -447,7 +439,7 @@ export function MarketingWorkspace() {
                       <td className="px-4 py-3 text-right">{formatNtd(ord.subtotal_amount)}</td>
                       <td className="px-4 py-3 text-right text-px-red">-{formatNtd(ord.discount_amount)}</td>
                       <td className="px-4 py-3 text-right font-bold">{formatNtd(ord.final_amount)}</td>
-                      <td className="px-4 py-3 text-right font-mono">{ord.earned_points} pts</td>
+                      <td className="px-4 py-3 text-right font-mono">{ord.earned_points} 點</td>
                     </tr>
                   );
                 })}
@@ -458,7 +450,7 @@ export function MarketingWorkspace() {
 
         <section className="px-card overflow-hidden">
           <div className="border-b-[1.5px] border-px-ink bg-px-blush px-5 py-3.5">
-            <h3 className="font-bold">報廢損失紀錄（scrap_records）</h3>
+            <h3 className="font-bold">生鮮商品報廢紀錄</h3>
           </div>
           <div className="divide-y divide-neutral-200 p-4">
             {scraps.map((s) => {

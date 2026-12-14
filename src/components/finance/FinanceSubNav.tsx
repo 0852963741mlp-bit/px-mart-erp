@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const FINANCE_TABS = [
-  { href: "/finance", label: "門市日結與收款", tables: "store_daily_closings · sales_payments" },
-  { href: "/finance/ledger", label: "總帳傳票與期間", tables: "journal_entries · lines · coa · periods" },
-  { href: "/finance/payables", label: "應付帳款與費用", tables: "accounts_payable · payments · expenses" },
-  { href: "/finance/payroll", label: "薪資撥款管理", tables: "payroll_payments ← salary_records" },
+  { href: "/finance", label: "門市日結與收款", desc: "現金短溢覆核 · 多元支付明細" },
+  { href: "/finance/ledger", label: "總帳傳票與期間", desc: "複式簿記傳票 · 科目與關帳" },
+  { href: "/finance/payables", label: "應付帳款與費用", desc: "供應商貨款 · 門市費用報銷" },
+  { href: "/finance/payroll", label: "薪資撥款管理", desc: "門市薪資發放 · 撥款紀錄" },
 ];
 
 export function FinanceSubNav() {
@@ -18,14 +18,14 @@ export function FinanceSubNav() {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <span className="px-section-label text-px-navy font-bold">
-            FINANCE MODULE · 10 TABLES · 91 COLUMNS
+            FINANCE & ACCOUNTING CENTER
           </span>
           <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-            全聯財務管理中心（Finance & Accounting）
+            全聯財務管理中心
           </h1>
         </div>
-        <span className="rounded-full border border-px-ink bg-px-mint px-3 py-1 font-mono text-xs font-bold">
-          複式簿記借貸平衡驗證中
+        <span className="rounded-full border border-px-ink bg-px-mint px-3 py-1 text-xs font-bold">
+          總帳即時平衡帳務
         </span>
       </div>
 
@@ -47,11 +47,11 @@ export function FinanceSubNav() {
                 <span aria-hidden="true">↗︎</span>
               </div>
               <div
-                className={`mt-0.5 truncate font-mono text-[10px] ${
+                className={`mt-0.5 truncate text-[11px] ${
                   active ? "text-px-sky" : "text-neutral-600"
                 }`}
               >
-                {tab.tables}
+                {tab.desc}
               </div>
             </Link>
           );

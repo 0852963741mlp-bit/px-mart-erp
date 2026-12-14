@@ -6,12 +6,12 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 const NAV_ITEMS = [
-  { href: "/", label: "ERP 總覽" },
+  { href: "/", label: "營運總覽" },
   { href: "/marketing", label: "銷售行銷" },
   { href: "/production", label: "生產庫存" },
   { href: "/hr", label: "人力資源" },
   { href: "/finance", label: "財務管理" },
-  { href: "/integration", label: "跨模組連結" },
+  { href: "/integration", label: "流程整合" },
 ];
 
 export function SiteHeader() {
@@ -28,7 +28,7 @@ export function SiteHeader() {
           href="/"
           onClick={() => setMenuOpen(false)}
           className="flex items-center gap-3 focus-visible:outline-white"
-          aria-label="全聯 PX Mart ERP 首頁"
+          aria-label="全聯福利中心企業營運系統首頁"
         >
           <Image
             src="/images/pxmart-logo-white.svg"
@@ -38,8 +38,8 @@ export function SiteHeader() {
             className="h-7 w-auto sm:h-8"
             priority
           />
-          <span className="hidden rounded-full border border-white/30 bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-px-sky md:inline-block">
-            ERP COPILOT
+          <span className="hidden rounded-full border border-white/30 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-px-sky md:inline-block">
+            門市營運系統
           </span>
         </Link>
 
@@ -65,10 +65,10 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2.5">
           <Link
-            href="/finance"
+            href="/marketing"
             className="hidden items-center gap-3 rounded-[40px] border-[1.5px] border-px-ink bg-px-sky px-4 py-2 text-xs font-bold text-px-ink transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#ffffff] sm:inline-flex"
           >
-            財務核心作業
+            門市收銀作業
             <span aria-hidden="true" className="text-base leading-none">
               ↗︎
             </span>
