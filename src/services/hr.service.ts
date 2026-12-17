@@ -1,172 +1,394 @@
-import { readDb, writeDb } from "@/lib/db";
-import { makeId, roundMoney, todayDate } from "@/lib/formatters";
-import type {
-  AttendanceRecord,
-  AttendanceRecordAttendanceStatus,
-  Employee,
-  EmployeeEmployeeType,
-  SalaryRecord,
-  SupportRecord,
-  WorkSchedule,
-  WorkScheduleShiftType,
-} from "@/types/erp";
+export type EmploymentType = 'FULL_TIME' | 'PART_TIME';
+export type SkillTag = '收銀資格' | '生鮮處理' | '熟食烘焙' | '堆高機證照';
+export type ShiftSlot = 'EARLY' | 'LATE' | 'PEAK_SUPPORT';
+export type DispatchStatus = 'CALLING' | 'ACCEPTED' | 'COMPLETED';
+export type CostCenterMode = 'REQUEST_STORE' | 'SUPPORT_STORE';
 
-export async function createEmployee(input: {
-  store_id: string;
+export interface HrEmployee {
+  id: string;
   name: string;
-  employee_type: EmployeeEmployeeType;
-  department: string;
-  phone: string;
-  skills: string | null;
-}): Promise<Employee> {
-  const db = await readDb();
-  const emp: Employee = {
-    id: makeId("EMP"),
-    store_id: input.store_id,
-    name: input.name,
-    employee_type: input.employee_type,
-    department: input.department,
-    phone: input.phone,
-    hire_date: todayDate(),
-    employment_status: "ACTIVE",
-    skills: input.skills || null,
-  };
-  db.employees.push(emp);
-  await writeDb(db);
-  return emp;
+  homeStore: string;
+  type: EmploymentType;
+  baseSalary: number;
+  hourlyRate: number;
+  skills: SkillTag[];
+  certExpiringSoon?: string;
+  scheduledHours: number;
+  actualClockHours: number;
+  hasClockAnomaly: boolean;
+  lateOrAbsenceCount: number;
 }
 
-export async function createWorkSchedule(input: {
-  employee_id: string;
-  store_id: string;
-  work_date: string;
-  shift_type: WorkScheduleShiftType;
-  start_time: string;
-  end_time: string;
-  department: string;
-}): Promise<WorkSchedule> {
-  const db = await readDb();
-  if (!db.employees.some((e) => e.id === input.employee_id)) {
-    throw new Error(`找不到員工 ${input.employee_id}`);
+export interface HrShiftAssignment {
+  cellKey: string;
+  employeeIds: string[];
+}
+
+export interface HrSupportRecord {
+  id: string;
+  requestStore: string;
+  supportStore: string;
+  employeeId: string;
+  reason: string;
+  hours: number;
+  status: DispatchStatus;
+  costCenter: CostCenterMode;
+}
+
+export interface HrStoreFinanceSummary {
+  storeId: string;
+  storeName: string;
+  grossProfitRef: number;
+  homePayrollTotal: number;
+  supportCostShare: number;
+  totalHrCost: number;
+  estimatedNetProfit: number;
+  postedToFinance: boolean;
+  lastSyncedAt?: string;
+}
+
+export interface HrWorkspaceSnapshot {
+  employees: HrEmployee[];
+  matrix: Record<string, string[]>;
+  dispatches: HrSupportRecord[];
+  stores: {
+    storeId: string;
+    storeName: string;
+    grossProfitRef: number;
+    postedToFinance: boolean;
+    lastSyncedAt?: string;
+  }[];
+}
+
+const DEFAULT_SNAPSHOT: HrWorkspaceSnapshot = {
+  employees: [
+    {
+      id: 'E001',
+      name: '林佳穎',
+      homeStore: '台北大安店',
+      type: 'FULL_TIME',
+      baseSalary: 38000,
+      hourlyRate: 0,
+      skills: ['收銀資格', '生鮮處理', '熟食烘焙'],
+      scheduledHours: 168,
+      actualClockHours: 174,
+      hasClockAnomaly: false,
+      lateOrAbsenceCount: 0,
+    },
+    {
+      id: 'E002',
+      name: '陳志明',
+      homeStore: '台北大安店',
+      type: 'FULL_TIME',
+      baseSalary: 41000,
+      hourlyRate: 0,
+      skills: ['收銀資格', '生鮮處理', '堆高機證照'],
+      certExpiringSoon: '堆高機證照 12 天後到期',
+      scheduledHours: 168,
+      actualClockHours: 168,
+      hasClockAnomaly: false,
+      lateOrAbsenceCount: 0,
+    },
+    {
+      id: 'E003',
+      name: '黃子瑜',
+      homeStore: '台北大安店',
+      type: 'PART_TIME',
+      baseSalary: 0,
+      hourlyRate: 195,
+      skills: ['收銀資格'],
+      scheduledHours: 96,
+      actualClockHours: 92,
+      hasClockAnomaly: true,
+      lateOrAbsenceCount: 0,
+    },
+    {
+      id: 'E004',
+      name: '張家豪',
+      homeStore: '台北信義店',
+      type: 'PART_TIME',
+      baseSalary: 0,
+      hourlyRate: 200,
+      skills: ['收銀資格', '生鮮處理'],
+      scheduledHours: 88,
+      actualClockHours: 94,
+      hasClockAnomaly: false,
+      lateOrAbsenceCount: 1,
+    },
+    {
+      id: 'E005',
+      name: '吳雅婷',
+      homeStore: '新北板橋店',
+      type: 'FULL_TIME',
+      baseSalary: 36500,
+      hourlyRate: 0,
+      skills: ['生鮮處理', '熟食烘焙', '堆高機證照'],
+      scheduledHours: 168,
+      actualClockHours: 168,
+      hasClockAnomaly: false,
+      lateOrAbsenceCount: 0,
+    },
+  ],
+  matrix: {
+    '12/15 二-EARLY': ['E001', 'E002'],
+    '12/15 二-LATE': ['E001', 'E003'],
+    '12/15 二-PEAK_SUPPORT': ['E004'],
+    '12/16 三-EARLY': ['E001'],
+    '12/16 三-LATE': ['E002', 'E003'],
+    '12/16 三-PEAK_SUPPORT': [],
+  },
+  dispatches: [
+    {
+      id: 'SUP-20261215-01',
+      requestStore: '台北大安店',
+      supportStore: '台北信義店',
+      employeeId: 'E004',
+      reason: '晚間 18:00 結帳排隊逾 6 人',
+      hours: 3,
+      status: 'COMPLETED',
+      costCenter: 'REQUEST_STORE',
+    },
+    {
+      id: 'SUP-20261215-02',
+      requestStore: '台北大安店',
+      supportStore: '台北大安店',
+      employeeId: 'E002',
+      reason: '生鮮理貨區支援 2 號收銀台',
+      hours: 2,
+      status: 'ACCEPTED',
+      costCenter: 'REQUEST_STORE',
+    },
+  ],
+  stores: [
+    { storeId: 'PX-001', storeName: '台北大安店', grossProfitRef: 420000, postedToFinance: false },
+    { storeId: 'PX-012', storeName: '台北信義店', grossProfitRef: 385000, postedToFinance: true, lastSyncedAt: '2026-12-14 21:10' },
+    { storeId: 'PX-028', storeName: '新北板橋店', grossProfitRef: 340000, postedToFinance: false },
+  ],
+};
+
+let memorySnapshot: HrWorkspaceSnapshot = structuredClone(DEFAULT_SNAPSHOT);
+
+async function tryApi<T>(path: string, init?: RequestInit): Promise<T | null> {
+  if (typeof window === 'undefined') return null;
+  try {
+    const res = await fetch(path, {
+      headers: { 'Content-Type': 'application/json' },
+      ...init,
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
   }
-  const schedule: WorkSchedule = {
-    id: makeId("SCH"),
-    ...input,
-  };
-  db.work_schedules.unshift(schedule);
-  await writeDb(db);
-  return schedule;
 }
 
-export async function recordAttendance(input: {
-  employee_id: string;
-  schedule_id: string;
-  clock_in: string;
-  clock_out: string;
-  actual_work_hours: number;
-  attendance_status: AttendanceRecordAttendanceStatus;
-}): Promise<AttendanceRecord> {
-  const db = await readDb();
-  const overtimeHours = roundMoney(Math.max(0, input.actual_work_hours - 8));
-  const record: AttendanceRecord = {
-    id: makeId("ATT"),
-    employee_id: input.employee_id,
-    schedule_id: input.schedule_id,
-    clock_in: input.clock_in,
-    clock_out: input.clock_out,
-    actual_work_hours: roundMoney(input.actual_work_hours),
-    overtime_hours: overtimeHours,
-    attendance_status: input.attendance_status,
-  };
-  db.attendance_records.unshift(record);
-  await writeDb(db);
-  return record;
-}
+export const hrService = {
+  async getWorkspaceSnapshot(): Promise<HrWorkspaceSnapshot> {
+    const remote = await tryApi<HrWorkspaceSnapshot>('/api/hr');
+    if (remote && Array.isArray(remote.employees)) {
+      memorySnapshot = remote;
+      return remote;
+    }
+    return structuredClone(memorySnapshot);
+  },
 
-export async function createSupportRecord(input: {
-  employee_id: string;
-  original_store_id: string;
-  support_store_id: string;
-  original_department: string;
-  support_department: string;
-  support_date: string;
-  start_time: string;
-  end_time: string;
-  support_hours: number;
-}): Promise<SupportRecord> {
-  const db = await readDb();
-  if (input.original_store_id === input.support_store_id && input.original_department === input.support_department) {
-    throw new Error("跨店／跨部門支援不可與原門市及原部門完全相同");
-  }
-  const support: SupportRecord = {
-    id: makeId("SUPP"),
-    ...input,
-    support_hours: roundMoney(input.support_hours),
-    support_status: "APPROVED",
-  };
-  db.support_records.unshift(support);
-  await writeDb(db);
-  return support;
-}
+  async toggleEmployeeSkill(employeeId: string, skill: SkillTag): Promise<HrWorkspaceSnapshot> {
+    const remote = await tryApi<HrWorkspaceSnapshot>('/api/hr/employees', {
+      method: 'PATCH',
+      body: JSON.stringify({ employeeId, skill }),
+    });
+    if (remote) {
+      memorySnapshot = remote;
+      return structuredClone(memorySnapshot);
+    }
 
-export async function createSalaryRecord(input: {
-  employee_id: string;
-  salary_year: number;
-  salary_month: number;
-  base_salary: number | null;
-  hourly_rate: number | null;
-  total_work_hours: number;
-  overtime_hours: number;
-  overtime_pay: number;
-  attendance_bonus: number;
-  other_allowance: number;
-  total_deduction: number;
-  confirm_immediately?: boolean;
-}): Promise<SalaryRecord> {
-  const db = await readDb();
-  const emp = db.employees.find((e) => e.id === input.employee_id);
-  if (!emp) throw new Error(`找不到員工 ${input.employee_id}`);
+    memorySnapshot.employees = memorySnapshot.employees.map((emp) => {
+      if (emp.id !== employeeId) return emp;
+      const exists = emp.skills.includes(skill);
+      return {
+        ...emp,
+        skills: exists ? emp.skills.filter((s) => s !== skill) : [...emp.skills, skill],
+      };
+    });
+    return structuredClone(memorySnapshot);
+  },
 
-  const baseComp =
-    emp.employee_type === "FULL_TIME"
-      ? roundMoney(input.base_salary ?? 0)
-      : roundMoney((input.hourly_rate ?? 0) * input.total_work_hours);
+  async toggleShiftCell(cellKey: string, employeeId: string): Promise<HrWorkspaceSnapshot> {
+    const remote = await tryApi<HrWorkspaceSnapshot>('/api/hr/schedules', {
+      method: 'PATCH',
+      body: JSON.stringify({ cellKey, employeeId }),
+    });
+    if (remote) {
+      memorySnapshot = remote;
+      return structuredClone(memorySnapshot);
+    }
 
-  const netSalary = roundMoney(
-    baseComp + input.overtime_pay + input.attendance_bonus + input.other_allowance - input.total_deduction
-  );
+    const current = memorySnapshot.matrix[cellKey] ?? [];
+    memorySnapshot.matrix[cellKey] = current.includes(employeeId)
+      ? current.filter((id) => id !== employeeId)
+      : [...current, employeeId];
+    return structuredClone(memorySnapshot);
+  },
 
-  const salary: SalaryRecord = {
-    id: `SAL-${input.salary_year}${String(input.salary_month).padStart(2, "0")}-${emp.id.replace("-", "")}-${Math.floor(10 + Math.random() * 89)}`,
-    employee_id: emp.id,
-    store_id: emp.store_id,
-    salary_year: input.salary_year,
-    salary_month: input.salary_month,
-    base_salary: emp.employee_type === "FULL_TIME" ? roundMoney(input.base_salary ?? 0) : null,
-    hourly_rate: emp.employee_type === "PART_TIME" ? roundMoney(input.hourly_rate ?? 0) : null,
-    total_work_hours: roundMoney(input.total_work_hours),
-    overtime_hours: roundMoney(input.overtime_hours),
-    overtime_pay: roundMoney(input.overtime_pay),
-    attendance_bonus: roundMoney(input.attendance_bonus),
-    other_allowance: roundMoney(input.other_allowance),
-    total_deduction: roundMoney(input.total_deduction),
-    net_salary: netSalary,
-    payment_status: input.confirm_immediately ? "CONFIRMED" : "DRAFT",
-  };
-  db.salary_records.unshift(salary);
-  await writeDb(db);
-  return salary;
-}
+  async createSupportDispatch(input: {
+    requestStore: string;
+    employeeId: string;
+    hours: number;
+    reason: string;
+    costCenter: CostCenterMode;
+  }): Promise<HrWorkspaceSnapshot> {
+    const remote = await tryApi<HrWorkspaceSnapshot>('/api/hr/supports', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    if (remote) {
+      memorySnapshot = remote;
+      return structuredClone(memorySnapshot);
+    }
 
-export async function confirmSalaryRecord(id: string): Promise<SalaryRecord> {
-  const db = await readDb();
-  const salary = db.salary_records.find((s) => s.id === id);
-  if (!salary) throw new Error(`找不到薪資單 ${id}`);
-  if (salary.payment_status === "PAID") {
-    throw new Error("已撥款之薪資單不可變更狀態");
-  }
-  // TODO [Cross-Module -> Finance]: 薪資確認為 CONFIRMED 後，由財務模組執行 payroll_payments 撥款與 PAYROLL 傳票入帳
-  salary.payment_status = "CONFIRMED";
-  await writeDb(db);
-  return salary;
-}
+    const emp = memorySnapshot.employees.find((e) => e.id === input.employeeId);
+    const safeHours = Math.max(1, Number(input.hours) || 1);
+    const record: HrSupportRecord = {
+      id: `SUP-${Date.now().toString().slice(-6)}`,
+      requestStore: input.requestStore,
+      supportStore: emp?.homeStore ?? input.requestStore,
+      employeeId: input.employeeId,
+      reason: input.reason.trim() || '尖峰支援收銀',
+      hours: safeHours,
+      status: 'ACCEPTED',
+      costCenter: input.costCenter,
+    };
+
+    memorySnapshot.dispatches = [record, ...memorySnapshot.dispatches];
+    memorySnapshot.employees = memorySnapshot.employees.map((item) =>
+      item.id === input.employeeId
+        ? { ...item, actualClockHours: item.actualClockHours + safeHours }
+        : item
+    );
+    return structuredClone(memorySnapshot);
+  },
+
+  async completeSupportDispatch(dispatchId: string): Promise<HrWorkspaceSnapshot> {
+    const remote = await tryApi<HrWorkspaceSnapshot>('/api/hr/supports', {
+      method: 'PATCH',
+      body: JSON.stringify({ id: dispatchId, status: 'COMPLETED' }),
+    });
+    if (remote) {
+      memorySnapshot = remote;
+      return structuredClone(memorySnapshot);
+    }
+
+    memorySnapshot.dispatches = memorySnapshot.dispatches.map((d) =>
+      d.id === dispatchId ? { ...d, status: 'COMPLETED' } : d
+    );
+    return structuredClone(memorySnapshot);
+  },
+
+  async resolveClockAnomaly(employeeId: string): Promise<HrWorkspaceSnapshot> {
+    const remote = await tryApi<HrWorkspaceSnapshot>('/api/hr/attendance', {
+      method: 'PATCH',
+      body: JSON.stringify({ employeeId }),
+    });
+    if (remote) {
+      memorySnapshot = remote;
+      return structuredClone(memorySnapshot);
+    }
+
+    memorySnapshot.employees = memorySnapshot.employees.map((emp) =>
+      emp.id === employeeId
+        ? { ...emp, actualClockHours: emp.scheduledHours, hasClockAnomaly: false }
+        : emp
+    );
+    return structuredClone(memorySnapshot);
+  },
+
+  calculateEmployeeSalary(
+    emp: HrEmployee,
+    dispatches: HrSupportRecord[],
+    options?: { attendanceBonus?: number; supportAllowancePerHr?: number }
+  ) {
+    const bonusStd = options?.attendanceBonus ?? 1500;
+    const supportRate = options?.supportAllowancePerHr ?? 60;
+
+    const supportHours = dispatches
+      .filter((d) => d.employeeId === emp.id && d.status !== 'CALLING')
+      .reduce((sum, d) => sum + d.hours, 0);
+
+    const baseOrHourlyPay =
+      emp.type === 'FULL_TIME' ? emp.baseSalary : emp.actualClockHours * emp.hourlyRate;
+
+    const overtimeHours = Math.max(0, emp.actualClockHours - emp.scheduledHours);
+    const overtimeUnit =
+      emp.type === 'FULL_TIME'
+        ? Math.round((emp.baseSalary / 240) * 1.34)
+        : Math.round(emp.hourlyRate * 1.34);
+    const overtimePay = overtimeHours * overtimeUnit;
+
+    const supportAllowance = supportHours * supportRate;
+    const attendanceBonus = emp.lateOrAbsenceCount === 0 ? bonusStd : 0;
+    const totalPay = baseOrHourlyPay + overtimePay + supportAllowance + attendanceBonus;
+
+    return {
+      supportHours,
+      baseOrHourlyPay,
+      overtimeHours,
+      overtimePay,
+      supportAllowance,
+      attendanceBonus,
+      totalPay,
+    };
+  },
+
+  calculateStoreFinanceSummaries(
+    snapshot: HrWorkspaceSnapshot,
+    options?: { attendanceBonus?: number; supportAllowancePerHr?: number }
+  ): HrStoreFinanceSummary[] {
+    const supportRate = options?.supportAllowancePerHr ?? 60;
+
+    return snapshot.stores.map((st) => {
+      const homePayrollTotal = snapshot.employees
+        .filter((e) => e.homeStore === st.storeName)
+        .reduce(
+          (sum, emp) => sum + this.calculateEmployeeSalary(emp, snapshot.dispatches, options).totalPay,
+          0
+        );
+
+      const supportCostShare = snapshot.dispatches
+        .filter((d) => d.status !== 'CALLING')
+        .reduce((sum, d) => {
+          const targetStore = d.costCenter === 'REQUEST_STORE' ? d.requestStore : d.supportStore;
+          const emp = snapshot.employees.find((e) => e.id === d.employeeId);
+          const hourly = emp?.type === 'PART_TIME' ? emp.hourlyRate : 195;
+          return targetStore === st.storeName ? sum + d.hours * (hourly + supportRate) : sum;
+        }, 0);
+
+      const totalHrCost = homePayrollTotal + supportCostShare;
+      const estimatedNetProfit = st.grossProfitRef - totalHrCost;
+
+      return {
+        ...st,
+        homePayrollTotal,
+        supportCostShare,
+        totalHrCost,
+        estimatedNetProfit,
+      };
+    });
+  },
+
+  async postStorePayrollToFinance(storeName: string): Promise<HrWorkspaceSnapshot> {
+    const remote = await tryApi<HrWorkspaceSnapshot>('/api/hr/salaries', {
+      method: 'POST',
+      body: JSON.stringify({ storeName }),
+    });
+    if (remote) {
+      memorySnapshot = remote;
+      return structuredClone(memorySnapshot);
+    }
+
+    const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    memorySnapshot.stores = memorySnapshot.stores.map((st) =>
+      st.storeName === storeName ? { ...st, postedToFinance: true, lastSyncedAt: now } : st
+    );
+    return structuredClone(memorySnapshot);
+  },
+};
